@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Space">
+<title>My Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: #E8E3DC;
+    --text-primary: #1C1916;
+    --text-secondary: #8A8178;
+    --text-muted: #B8B0A6;
+    --accent: #5C4B3A;
+    --accent-soft: #E8DDD2;
+    --done-color: #A8A09A;
+    --red-soft: #E8D5D0;
+    --red: #9B4E44;
+    --green-soft: #D4E4D8;
+    --green: #3D6B4F;
+    --tab-h: 72px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Caveat', 'Noto Sans Thai', cursive;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* ── HEADER ── */
+  .header {
+    background: var(--bg);
+    padding: 56px 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-end; }
+  .header-date {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .header-title {
+    font-family: 'Caveat', 'Noto Sans Thai', cursive;
+    font-size: 32px;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+  /* ── TABS ── */
+  .tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(247,245,242,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 100;
+  }
+  .tab-btn {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; height: var(--tab-h);
+    border: none; background: none; cursor: pointer;
+    color: var(--text-muted);
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-icon { font-size: 20px; line-height: 1; }
+  /* ── MAIN CONTENT ── */
+  .main { padding: 20px 20px calc(var(--tab-h) + var(--safe-bottom) + 20px); }
+  .page { display: none; }
+  .page.active { display: block; }
+  /* ── FILTER PILLS (TODO) ── */
+  .filter-row {
+    display: flex; gap: 8px; margin-bottom: 20px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px; font-weight: 400;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  /* ── ADD INPUT ── */
+  .add-row {
+    display: flex; gap: 10px; margin-bottom: 24px;
+    align-items: center;
+  }
+  .add-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-input:focus { border-color: var(--accent); }
+  .add-input::placeholder { color: var(--text-muted); }
+  .type-sel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--text-secondary);
+    outline: none; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-add {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--accent);
+    border: none; color: #fff;
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .btn-add:active { opacity: 0.75; }
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--text-muted);
+    font-weight: 500; margin-bottom: 10px; margin-top: 4px;
+  }
+  /* ── TODO ITEMS ── */
+  .todo-group { margin-bottom: 28px; }
+  .todo-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+  .todo-item.done { opacity: 0.6; }
+  .todo-check {
+    width: 22px; height: 22px; flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--surface);
+  }
+  .todo-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-mark { color: #fff; font-size: 12px; display: none; }
+  .todo-check.checked .check-mark { display: block; }
+  .todo-text {
+    flex: 1; font-size: 14px; line-height: 1.5;
+    font-weight: 400; color: var(--text-primary);
+  }
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    color: var(--done-color);
+  }
+  .todo-tag {
+    font-size: 10px; padding: 3px 8px;
+    border-radius: 20px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .tag-daily { background: var(--accent-soft); color: var(--accent); }
+  .tag-weekly { background: #D8E8F0; color: #3A5F7A; }
+  .btn-del-todo {
+    background: none; border: none;
+    color: var(--text-muted); cursor: pointer;
+    font-size: 16px; padding: 2px 4px;
+    line-height: 1; border-radius: 6px;
+    transition: color 0.15s;
+  }
+  .btn-del-todo:active { color: var(--red); }
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--text-muted); font-size: 13px;
+    font-weight: 300; letter-spacing: 0.04em;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.4; }
+  /* ── NOTES ── */
+  .cat-row {
+    display: flex; gap: 8px; margin-bottom: 20px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px;
+    align-items: center;
+  }
+  .cat-row::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px; font-weight: 400;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cat-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .cat-del {
+    background: none; border: none;
+    color: inherit; font-size: 13px;
+    cursor: pointer; padding: 0;
+    opacity: 0.6; line-height: 1;
+  }
+  .cat-add-row {
+    display: flex; gap: 8px; margin-bottom: 20px;
+  }
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .note-card-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 8px;
+  }
+  .note-card-title {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+  }
+  .note-card-actions { display: flex; gap: 6px; }
+  .btn-icon {
+    background: none; border: none;
+    color: var(--text-muted); cursor: pointer;
+    font-size: 15px; padding: 2px;
+    transition: color 0.15s; border-radius: 6px;
+  }
+  .btn-icon:active { color: var(--accent); }
+  .btn-icon.del:active { color: var(--red); }
+  .note-body {
+    font-size: 14px; line-height: 1.7;
+    color: var(--text-primary); font-weight: 300;
+    white-space: pre-wrap; word-break: break-word;
+    cursor: pointer;
+  }
+  .note-body.editing {
+    display: none;
+  }
+  .note-edit-area {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px; line-height: 1.7;
+    font-family: inherit; color: var(--text-primary);
+    resize: vertical; min-height: 80px;
+    outline: none; display: none;
+  }
+  .note-edit-area.visible { display: block; }
+  .note-copy-btn {
+    margin-top: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .note-copy-btn:active { background: var(--accent-soft); color: var(--accent); }
+  .note-copy-btn.copied { color: var(--green); border-color: var(--green); }
+  .note-save-btn {
+    margin-top: 10px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 12px; font-weight: 500;
+    color: #fff; cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+    margin-left: 8px;
+  }
+  .note-save-btn:active { opacity: 0.75; }
+  .new-note-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .new-note-title-input {
+    width: 100%;
+    border: none; background: none;
+    font-size: 13px; font-weight: 500;
+    font-family: inherit; color: var(--text-secondary);
+    outline: none; margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .new-note-title-input::placeholder { color: var(--text-muted); }
+  .new-note-body-input {
+    width: 100%;
+    border: none; background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px; line-height: 1.7;
+    font-family: inherit; color: var(--text-primary);
+    resize: vertical; min-height: 80px;
+    outline: none;
+    border: 1px solid var(--border);
+  }
+  .new-note-body-input::placeholder { color: var(--text-muted); }
+  .btn-save-note {
+    margin-top: 10px;
+    background: var(--accent);
+    border: none; border-radius: 10px;
+    padding: 10px 22px;
+    font-size: 13px; font-weight: 500;
+    color: #fff; cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+    transition: opacity 0.15s;
+  }
+  .btn-save-note:active { opacity: 0.75; }
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px);
+    left: 50%; transform: translateX(-50%) translateY(0);
+    background: var(--text-primary); color: #fff;
+    font-size: 12px; padding: 10px 20px;
+    border-radius: 20px; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s;
+    white-space: nowrap; z-index: 200;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .toast.show { opacity: 1; }
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(28,25,22,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 300; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 24px calc(24px + var(--safe-bottom));
+    width: 100%; max-width: 430px;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h3 {
+    font-family: 'Caveat', 'Noto Sans Thai', cursive;
+    font-size: 20px; margin-bottom: 16px;
+    color: var(--text-primary);
+  }
+  .modal-input {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; font-family: inherit;
+    color: var(--text-primary); outline: none; margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-modal-cancel {
+    flex: 1; padding: 13px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; font-size: 14px; font-family: inherit;
+    color: var(--text-secondary); cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-modal-ok {
+    flex: 2; padding: 13px;
+    background: var(--accent); border: none;
+    border-radius: 12px; font-size: 14px; font-family: inherit;
+    color: #fff; cursor: pointer; font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  .btn-modal-cancel:active, .btn-modal-ok:active { opacity: 0.75; }
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 0; background: transparent; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-date" id="dateLabel"></div>
+      <div class="header-title" id="pageTitle">My Space</div>
+    </div>
+    <div id="headerAction"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TODO PAGE -->
+  <div class="page active" id="page-todo">
+    <div class="filter-row">
+      <div class="pill active" data-filter="all" onclick="setFilter(this,'all')">ทั้งหมด</div>
+      <div class="pill" data-filter="daily" onclick="setFilter(this,'daily')">รายวัน</div>
+      <div class="pill" data-filter="weekly" onclick="setFilter(this,'weekly')">รายสัปดาห์</div>
+      <div class="pill" data-filter="done" onclick="setFilter(this,'done')">เสร็จแล้ว ✓</div>
+    </div>
+    <div class="add-row">
+      <select class="type-sel" id="todoType">
+        <option value="daily">วัน</option>
+        <option value="weekly">สัปดาห์</option>
+      </select>
+      <input class="add-input" id="todoInput" placeholder="เพิ่ม task ใหม่..." onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="btn-add" onclick="addTodo()">+</button>
+    </div>
+    <div id="todoList"></div>
+  </div>
+
+  <!-- NOTES PAGE -->
+  <div class="page" id="page-notes">
+    <div class="cat-row" id="catRow">
+      <div class="cat-pill active" data-cat="all" onclick="selectCat(this,'all')">ทั้งหมด</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <input class="add-input" id="newCatInput" placeholder="ชื่อหมวดหมู่ใหม่..." onkeydown="if(event.key==='Enter')addCategory()" style="font-size:13px;">
+      <button class="btn-add" onclick="addCategory()" title="เพิ่มหมวดหมู่">+</button>
+    </div>
+    <!-- New Note -->
+    <div class="new-note-area">
+      <input class="new-note-title-input" id="newNoteTitle" placeholder="หัวข้อ (ไม่บังคับ)">
+      <textarea class="new-note-body-input" id="newNoteBody" placeholder="เขียน note ใหม่..."></textarea>
+      <button class="btn-save-note" onclick="addNote()">+ บันทึก Note</button>
+    </div>
+    <div id="noteList"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM TAB -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('todo',this)">
+    <span class="tab-icon">◻</span>
+    <span>Tasks</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('notes',this)">
+    <span class="tab-icon">◈</span>
+    <span>Notes</span>
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: rename cat -->
+<div class="modal-overlay" id="renameCatModal">
+  <div class="modal">
+    <h3>แก้ไขชื่อหมวดหมู่</h3>
+    <input class="modal-input" id="renameCatInput" placeholder="ชื่อใหม่...">
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="closeModal('renameCatModal')">ยกเลิก</button>
+      <button class="btn-modal-ok" onclick="confirmRenameCategory()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let todos = JSON.parse(localStorage.getItem('ms_todos') || '[]');
+let notes = JSON.parse(localStorage.getItem('ms_notes') || '[]');
+let categories = JSON.parse(localStorage.getItem('ms_cats') || '["ทั่วไป","งาน","ส่วนตัว"]');
+let currentFilter = 'all';
+let currentCat = 'all';
+let renameCatTarget = null;
+
+function save() {
+  localStorage.setItem('ms_todos', JSON.stringify(todos));
+  localStorage.setItem('ms_notes', JSON.stringify(notes));
+  localStorage.setItem('ms_cats', JSON.stringify(categories));
+}
+
+// ── HEADER DATE ──
+function updateDate() {
+  const d = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('dateLabel').textContent =
+    `${days[d.getDay()]} · ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+updateDate();
+
+// ── TAB ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('pageTitle').textContent = tab === 'todo' ? 'My Tasks' : 'My Notes';
+}
+
+// ── TODO ──
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const type = document.getElementById('todoType').value;
+  todos.push({ id: Date.now(), text, type, done: false });
+  save(); input.value = ''; renderTodos();
+}
+
+function toggleTodo(id) {
+  const t = todos.find(x => x.id === id);
+  if (t) { t.done = !t.done; save(); renderTodos(); }
+}
+
+function deleteTodo(id) {
+  todos = todos.filter(x => x.id !== id);
+  save(); renderTodos();
+}
+
+function setFilter(el, f) {
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderTodos();
+}
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  let filtered = todos;
+  if (currentFilter === 'daily') filtered = todos.filter(t => t.type === 'daily');
+  else if (currentFilter === 'weekly') filtered = todos.filter(t => t.type === 'weekly');
+  else if (currentFilter === 'done') filtered = todos.filter(t => t.done);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">◻</div>ยังไม่มี task</div>`;
+    return;
+  }
+
+  // Group by type if showing all/done
+  const show = (items, label, tagClass, tagLabel) => {
+    if (!items.length) return '';
+    return `<div class="todo-group">
+      <div class="section-label">${label}</div>
+      ${items.map(t => `
+        <div class="todo-item ${t.done ? 'done' : ''}">
+          <div class="todo-check ${t.done ? 'checked' : ''}" onclick="toggleTodo(${t.id})">
+            <span class="check-mark">✓</span>
+          </div>
+          <span class="todo-text">${escHtml(t.text)}</span>
+          <span class="todo-tag ${tagClass}">${tagLabel}</span>
+          <button class="btn-del-todo" onclick="deleteTodo(${t.id})">✕</button>
+        </div>
+      `).join('')}
+    </div>`;
+  };
+
+  if (currentFilter === 'all') {
+    const daily = filtered.filter(t => t.type === 'daily');
+    const weekly = filtered.filter(t => t.type === 'weekly');
+    list.innerHTML = show(daily,'Daily','tag-daily','Day') + show(weekly,'Weekly','tag-weekly','Week');
+  } else if (currentFilter === 'done') {
+    list.innerHTML = show(filtered,'Completed','tag-daily','✓');
+  } else {
+    const tagC = currentFilter === 'daily' ? 'tag-daily' : 'tag-weekly';
+    const tagL = currentFilter === 'daily' ? 'Day' : 'Week';
+    const label = currentFilter === 'daily' ? 'Daily Tasks' : 'Weekly Tasks';
+    list.innerHTML = show(filtered, label, tagC, tagL);
+  }
+}
+
+// ── CATEGORIES ──
+function addCategory() {
+  const input = document.getElementById('newCatInput');
+  const name = input.value.trim();
+  if (!name || categories.includes(name)) { showToast('ชื่อซ้ำหรือว่างเปล่า'); return; }
+  categories.push(name);
+  save(); input.value = ''; renderCats(); currentCat = name; renderCats(); renderNotes();
+}
+
+function deleteCategoryConfirm(cat) {
+  if (!confirm(`ลบหมวดหมู่ "${cat}" ?\nNote ในหมวดนี้จะถูกลบด้วย`)) return;
+  notes = notes.filter(n => n.cat !== cat);
+  categories = categories.filter(c => c !== cat);
+  if (currentCat === cat) currentCat = 'all';
+  save(); renderCats(); renderNotes();
+}
+
+let renameCatOld = null;
+function startRenameCategory(cat) {
+  renameCatOld = cat;
+  document.getElementById('renameCatInput').value = cat;
+  document.getElementById('renameCatModal').classList.add('open');
+  setTimeout(() => document.getElementById('renameCatInput').focus(), 100);
+}
+
+function confirmRenameCategory() {
+  const newName = document.getElementById('renameCatInput').value.trim();
+  if (!newName || (categories.includes(newName) && newName !== renameCatOld)) {
+    showToast('ชื่อซ้ำหรือว่างเปล่า'); return;
+  }
+  const idx = categories.indexOf(renameCatOld);
+  if (idx > -1) categories[idx] = newName;
+  notes.forEach(n => { if (n.cat === renameCatOld) n.cat = newName; });
+  if (currentCat === renameCatOld) currentCat = newName;
+  save(); closeModal('renameCatModal'); renderCats(); renderNotes();
+}
+
+function selectCat(el, cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderNotes();
+}
+
+function renderCats() {
+  const row = document.getElementById('catRow');
+  row.innerHTML = `<div class="cat-pill ${currentCat==='all'?'active':''}" onclick="selectCat(this,'all')">ทั้งหมด</div>`;
+  categories.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'cat-pill' + (currentCat===cat?' active':'');
+    div.innerHTML = `<span onclick="selectCat(this.parentElement,'${escAttr(cat)}')">${escHtml(cat)}</span>
+      <button class="cat-del" onclick="startRenameCategory('${escAttr(cat)}')" title="แก้ไข">✎</button>
+      <button class="cat-del" onclick="deleteCategoryConfirm('${escAttr(cat)}')" title="ลบ">✕</button>`;
+    row.appendChild(div);
+  });
+  // Update note cat selector
+  const sel = document.getElementById('noteCatSelect');
+  if (sel) { sel.innerHTML = categories.map(c=>`<option value="${escAttr(c)}">${escHtml(c)}</option>`).join(''); }
+}
+
+// ── NOTES ──
+function addNote() {
+  const title = document.getElementById('newNoteTitle').value.trim();
+  const body = document.getElementById('newNoteBody').value.trim();
+  if (!body) { showToast('กรอกเนื้อหา Note ก่อน'); return; }
+  const cat = currentCat === 'all' ? (categories[0] || 'ทั่วไป') : currentCat;
+  notes.unshift({ id: Date.now(), title, body, cat });
+  save();
+  document.getElementById('newNoteTitle').value = '';
+  document.getElementById('newNoteBody').value = '';
+  renderNotes(); showToast('บันทึกแล้ว ✓');
+}
+
+function deleteNote(id) {
+  if (!confirm('ลบ note นี้?')) return;
+  notes = notes.filter(n => n.id !== id);
+  save(); renderNotes();
+}
+
+function toggleEditNote(id) {
+  const card = document.getElementById('note-' + id);
+  const bodyEl = card.querySelector('.note-body');
+  const editEl = card.querySelector('.note-edit-area');
+  const saveBtn = card.querySelector('.note-save-btn');
+  const isEditing = editEl.classList.contains('visible');
+  if (isEditing) {
+    // save
+    const note = notes.find(n => n.id === id);
+    note.body = editEl.value;
+    note.title = card.querySelector('.note-card-title').dataset.titleEdit || note.title;
+    save();
+    bodyEl.textContent = note.body;
+    bodyEl.classList.remove('editing');
+    editEl.classList.remove('visible');
+    if (saveBtn) saveBtn.style.display = 'none';
+    showToast('บันทึกแล้ว ✓');
+  } else {
+    bodyEl.classList.add('editing');
+    editEl.classList.add('visible');
+    editEl.value = bodyEl.textContent;
+    if (saveBtn) saveBtn.style.display = 'inline-block';
+    editEl.focus();
+  }
+}
+
+function copyNote(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  const text = (note.title ? note.title + '\n\n' : '') + note.body;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`#note-${id} .note-copy-btn`);
+    if (btn) { btn.classList.add('copied'); btn.textContent = '✓ Copied!'; setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML = '⎘ Copy'; }, 1500); }
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); showToast('Copied!');
+  });
+}
+
+function renderNotes() {
+  const list = document.getElementById('noteList');
+  let filtered = currentCat === 'all' ? notes : notes.filter(n => n.cat === currentCat);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">◈</div>ยังไม่มี note</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(note => `
+    <div class="note-card" id="note-${note.id}">
+      <div class="note-card-header">
+        <span class="note-card-title" data-title-edit="${escAttr(note.title)}">${note.title ? escHtml(note.title) : escHtml(note.cat)}</span>
+        <div class="note-card-actions">
+          <button class="btn-icon" onclick="toggleEditNote(${note.id})" title="แก้ไข">✎</button>
+          <button class="btn-icon del" onclick="deleteNote(${note.id})" title="ลบ">✕</button>
+        </div>
+      </div>
+      <div class="note-body">${escHtml(note.body)}</div>
+      <textarea class="note-edit-area" rows="4"></textarea>
+      <div>
+        <button class="note-copy-btn" onclick="copyNote(${note.id})">⎘ Copy</button>
+        <button class="note-save-btn" style="display:none" onclick="toggleEditNote(${note.id})">บันทึก</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── MODAL ──
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── UTILS ──
+function escHtml(s='') { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s='') { return s.replace(/'/g,"\\'"); }
+
+// ── INIT ──
+renderTodos();
+renderCats();
+renderNotes();
+document.getElementById('pageTitle').textContent = 'My Tasks';
+</script>
+</body>
+</html>
